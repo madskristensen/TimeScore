@@ -207,7 +207,7 @@ transform: scale(1.04);
 transform: scale(1);
 }
 }
-#below{visibility:hidden}
+#below,#quickActions{visibility:hidden}
 .srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 #timeRing .ringGold{stroke:url(#ringGradientGold);opacity:0;filter:drop-shadow(0 0 6px rgba(238,192,77,.6)) drop-shadow(0 0 16px rgba(238,192,77,.3))}
 #timeRing #ringProgress,#timeRing .ringGold{transition:opacity 700ms ease}
@@ -234,6 +234,40 @@ transform: scale(1);
 #time.switching{animation:fmtSwitch 260ms ease-out}
 @keyframes fmtSwitch{0%{opacity:.15}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){#time.switching{animation:none}#clockMode{transition:none}}
+@media (orientation: landscape) and (min-width: 540px) and (max-height: 500px) {
+    main {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: start;
+        gap: clamp(1rem, 5vw, 3rem);
+        max-width: 52rem;
+        margin-inline: auto;
+        padding-inline: 1rem;
+    }
+
+    #clockPanel {
+        --landscape-height: 100vh;
+        --usable-height: calc(var(--landscape-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        --actions-height: 44px;
+        --ring: min(38vw, 320px, var(--usable-height) - var(--actions-height) - 2rem);
+        position: sticky;
+        top: calc(env(safe-area-inset-top) + (var(--usable-height) - var(--ring) - var(--actions-height)) / 2);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    #clockPanel #timeContainer {
+        --ring: inherit;
+        margin-bottom: 0;
+    }
+
+    @supports (height: 100svh) {
+        #clockPanel {
+            --landscape-height: 100svh;
+        }
+    }
+}
     </style>
     <script>
         /* The page restores its own scroll position once the panels have rendered
@@ -279,7 +313,7 @@ transform: scale(1);
         };
     </script>
     <link rel="preload" href="/assets/css/site.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript><link rel="stylesheet" href="/assets/css/site.css" /><style>#below{visibility:visible}</style></noscript>
+    <noscript><link rel="stylesheet" href="/assets/css/site.css" /><style>#below,#quickActions{visibility:visible}</style></noscript>
 
     <meta name="description" content="Game The Time - how many points is right now worth? Catch special times, keep your streak and collect badges." />
     <meta name="author" content="Mads Kristensen (madskristensen.net)" />
@@ -331,64 +365,62 @@ transform: scale(1);
 
     <main>
         <h1 class="srOnly">Game The Time</h1>
-        <div id="timeContainer">
-            <svg id="timeRing" viewBox="0 0 260 260" role="presentation" aria-hidden="true" focusable="false">
-                <defs>
-                    <linearGradient id="ringGradient" x1="130" y1="24" x2="130" y2="236" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#9de5ff"></stop>
-                        <stop offset="45%" stop-color="#64c7ff"></stop>
-                        <stop offset="100%" stop-color="#3aa4ff"></stop>
-                    </linearGradient>
-                    <linearGradient id="ringGradientGold" x1="130" y1="24" x2="130" y2="236" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#fff1c4"></stop>
-                        <stop offset="50%" stop-color="#f4cf68"></stop>
-                        <stop offset="100%" stop-color="#e0a432"></stop>
-                    </linearGradient>
-                </defs>
-                <circle class="ringTrack" cx="130" cy="130" r="106"></circle>
-                <circle class="ringTicksMinor" cx="130" cy="130" r="106"></circle>
-                <circle class="ringTicksMajor" cx="130" cy="130" r="106"></circle>
-                <circle class="ringHalo" cx="130" cy="130" r="106"></circle>
-                <circle id="ringProgress" class="ringProgress" cx="130" cy="130" r="106"></circle>
-                <circle id="ringProgressGold" class="ringProgress ringGold" cx="130" cy="130" r="106"></circle>
-                <circle id="ringHeadTrail" class="ringHeadTrail" cx="130" cy="24" r="6.2"></circle>
-                <circle id="ringHead" class="ringHead" cx="130" cy="24" r="4.3"></circle>
-            </svg>
-            <button id="clockFace" type="button" aria-describedby="clockHelp">
-                <span id="time"></span>
-                <span id="clockMeta">
-                    <span id="ampm"></span>
-                    <span id="faceHint"></span>
-                </span>
-                <span id="clockMode"><span id="clockModeText"></span> <span aria-hidden="true">&#8644;</span></span>
-            </button>
-            <span id="clockHelp" class="srOnly"></span>
-            <script>
-                (function () {
-                    var now = new Date(), f = GTT.format(now, GTT.clockPref());
-                    var r = 106, c = 2 * Math.PI * r, p = (now.getSeconds() + now.getMilliseconds() / 1000) / 60, a = p * 2 * Math.PI;
-                    var dash = (c * p) + " " + c;
-                    document.getElementById("ringProgress").style.strokeDasharray = dash;
-                    document.getElementById("ringProgressGold").style.strokeDasharray = dash;
-                    ["ringHead", "ringHeadTrail"].forEach(function (id) {
-                        var el = document.getElementById(id);
-                        el.setAttribute("cx", 130 + Math.cos(a) * r);
-                        el.setAttribute("cy", 130 + Math.sin(a) * r);
-                    });
-                    if (GTT.isScoring(now)) document.getElementById("timeContainer").className = "scoring";
-                    document.getElementById("time").textContent = f.time;
-                    document.getElementById("ampm").textContent = f.suffix;
-                    document.getElementById("faceHint").textContent = f.hint;
-                    GTT.renderMode(GTT.clockPref());
-                })();
-            </script>
-            <div id="currentScore" class="hidden">
-                Time score: <span id="currentScoreValue">+0</span>
+        <div id="clockPanel">
+            <div id="timeContainer">
+                <svg id="timeRing" viewBox="0 0 260 260" role="presentation" aria-hidden="true" focusable="false">
+                    <defs>
+                        <linearGradient id="ringGradient" x1="130" y1="24" x2="130" y2="236" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#9de5ff"></stop>
+                            <stop offset="45%" stop-color="#64c7ff"></stop>
+                            <stop offset="100%" stop-color="#3aa4ff"></stop>
+                        </linearGradient>
+                        <linearGradient id="ringGradientGold" x1="130" y1="24" x2="130" y2="236" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#fff1c4"></stop>
+                            <stop offset="50%" stop-color="#f4cf68"></stop>
+                            <stop offset="100%" stop-color="#e0a432"></stop>
+                        </linearGradient>
+                    </defs>
+                    <circle class="ringTrack" cx="130" cy="130" r="106"></circle>
+                    <circle class="ringTicksMinor" cx="130" cy="130" r="106"></circle>
+                    <circle class="ringTicksMajor" cx="130" cy="130" r="106"></circle>
+                    <circle class="ringHalo" cx="130" cy="130" r="106"></circle>
+                    <circle id="ringProgress" class="ringProgress" cx="130" cy="130" r="106"></circle>
+                    <circle id="ringProgressGold" class="ringProgress ringGold" cx="130" cy="130" r="106"></circle>
+                    <circle id="ringHeadTrail" class="ringHeadTrail" cx="130" cy="24" r="6.2"></circle>
+                    <circle id="ringHead" class="ringHead" cx="130" cy="24" r="4.3"></circle>
+                </svg>
+                <button id="clockFace" type="button" aria-describedby="clockHelp">
+                    <span id="time"></span>
+                    <span id="clockMeta">
+                        <span id="ampm"></span>
+                        <span id="faceHint"></span>
+                    </span>
+                    <span id="clockMode"><span id="clockModeText"></span> <span aria-hidden="true">&#8644;</span></span>
+                </button>
+                <span id="clockHelp" class="srOnly"></span>
+                <script>
+                    (function () {
+                        var now = new Date(), f = GTT.format(now, GTT.clockPref());
+                        var r = 106, c = 2 * Math.PI * r, p = (now.getSeconds() + now.getMilliseconds() / 1000) / 60, a = p * 2 * Math.PI;
+                        var dash = (c * p) + " " + c;
+                        document.getElementById("ringProgress").style.strokeDasharray = dash;
+                        document.getElementById("ringProgressGold").style.strokeDasharray = dash;
+                        ["ringHead", "ringHeadTrail"].forEach(function (id) {
+                            var el = document.getElementById(id);
+                            el.setAttribute("cx", 130 + Math.cos(a) * r);
+                            el.setAttribute("cy", 130 + Math.sin(a) * r);
+                        });
+                        if (GTT.isScoring(now)) document.getElementById("timeContainer").className = "scoring";
+                        document.getElementById("time").textContent = f.time;
+                        document.getElementById("ampm").textContent = f.suffix;
+                        document.getElementById("faceHint").textContent = f.hint;
+                        GTT.renderMode(GTT.clockPref());
+                    })();
+                </script>
+                <div id="currentScore" class="hidden">
+                    Time score: <span id="currentScoreValue">+0</span>
+                </div>
             </div>
-        </div>
-
-        <div id="below">
-            <div id="announcer" class="srOnly" role="status" aria-live="polite" aria-atomic="true"></div>
 
             <div id="quickActions">
                 <button id="shareButton" type="button" class="pill pillButton">
@@ -400,6 +432,10 @@ transform: scale(1);
                     <span>Install</span>
                 </button>
             </div>
+        </div>
+
+        <div id="below">
+            <div id="announcer" class="srOnly" role="status" aria-live="polite" aria-atomic="true"></div>
 
             <h2 class="srOnly">Rules</h2>
             <ul id="rules"></ul>

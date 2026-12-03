@@ -336,9 +336,10 @@ footer {
         color: #eec04d;
     }
 
-/* Content below the clock stays invisible until this stylesheet has loaded
+/* Game content stays invisible until this stylesheet has loaded
    (the clock itself is styled by the critical CSS inlined in index.html). */
-body.ready #below {
+body.ready #below,
+body.ready #quickActions {
     visibility: visible;
 }
 
@@ -908,6 +909,28 @@ a:focus-visible {
 .pillButton:focus-visible {
     outline: 2px solid #eec04d;
     outline-offset: 3px;
+}
+
+@media (orientation: landscape) and (min-width: 540px) and (max-height: 500px) {
+    #quickActions {
+        min-height: var(--actions-height);
+        margin: 0;
+    }
+
+    #rules,
+    #badges {
+        width: 100%;
+    }
+
+    #challenge,
+    #collection {
+        max-width: none;
+    }
+
+    #badges #badgeLegend {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
 }
 
 #installApp.hidden {

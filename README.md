@@ -40,6 +40,9 @@ A minute can match several rules, and the points add up.
 
 Everything is stored locally in your browser.
 
+On phones in landscape, the clock stays in view beside the rules and progress as you scroll,
+including when you launch the installed app.
+
 #### Development
 
 It's a static site with no build step: serve `src/` with any web server
