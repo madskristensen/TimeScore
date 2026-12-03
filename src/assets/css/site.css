@@ -917,7 +917,11 @@ a:focus-visible {
         margin: 0;
     }
 
-    #rules,
+    #rules {
+        width: fit-content;
+        max-width: 100%;
+    }
+
     #badges {
         width: 100%;
     }
